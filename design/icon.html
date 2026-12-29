@@ -1,0 +1,24 @@
+<!doctype html><body style="margin:0;background:#888"><script type="importmap">{"imports":{"three":"../public/vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {Pet} from '../public/js/pets.js';
+const S=1024,r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(S*2,S*2,false);r.toneMapping=THREE.NeutralToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const s=new THREE.Scene();s.add(new THREE.HemisphereLight('#f7faff','#ffdcc4',2.3));const d=new THREE.DirectionalLight('#fff3e0',2.5);d.position.set(-3,6,6);d.castShadow=true;d.shadow.mapSize.set(2048,2048);Object.assign(d.shadow.camera,{left:-2,right:2,top:3,bottom:-1});d.shadow.normalBias=.03;s.add(d);
+const p=new Pet('corgi',0,3);p.update(0);p.u.uHead.value.identity();p.u.uTail.value=0;p.face.matrix.identity();p.wear('bandana','#ff5f4f');
+p.eyes.forEach(e=>{e.visible=true;e.scale.set(1.16,1.16,1)});p.smiles.forEach(m=>m.visible=false);p.tongue.visible=true;p.tongue.scale.set(.062,.085,.03);p.tongue.position.y-=.015;
+// a crown of foam between the ears
+const foam=new THREE.MeshStandardMaterial({color:'#fff',roughness:.35,emissive:'#dff1ff',emissiveIntensity:.42}),g=new THREE.SphereGeometry(1,32,24);
+const blobs=[[0,1.95,.84,.21],[-.17,1.87,.88,.145],[.17,1.87,.88,.15],[-.08,2.1,.8,.15],[.11,2.1,.78,.14],[0,2.24,.8,.1],[0,1.84,1.0,.115],[-.12,1.8,1.02,.08],[.13,1.81,1.02,.085]];
+for(const [x,y,z,q] of blobs){const m=new THREE.Mesh(g,foam);m.position.set(x,y,z);m.scale.setScalar(q);m.castShadow=m.receiveShadow=true;p.rig.add(m)}
+p.face.children.filter(m=>m.geometry?.type==='CircleGeometry').forEach(m=>{const f=m.position.clone().sub({x:0,y:1.36,z:.74}).normalize();m.position.addScaledVector(f,.035);m.renderOrder=5;m.material.opacity=.6});p.root.rotation.set(.02,-.16,.05);s.add(p.root);
+const c=new THREE.PerspectiveCamera(20,1,.1,50);c.position.set(-.13,1.75,6.5);c.lookAt(-.13,1.62,.5);r.render(s,c);
+const im=r.domElement;
+function art(size,{round=0,scale=1,dx=0,dy=0,bub=1}={}){const k=document.createElement('canvas');k.width=k.height=size;const x=k.getContext('2d');x.scale(size/1024,size/1024);x.imageSmoothingQuality='high';
+ if(round){x.beginPath();x.roundRect(0,0,1024,1024,round);x.clip()}
+ const G=x.createLinearGradient(0,0,0,1024);G.addColorStop(0,'#5cc3f5');G.addColorStop(1,'#2f9fe0');x.fillStyle=G;x.fillRect(0,0,1024,1024);
+ // roundabout wedges fanning out behind
+ x.fillStyle='rgba(255,255,255,.17)';for(let i=0;i<8;i++){const a=i/8*6.28318+.2;x.beginPath();x.moveTo(512,600);x.arc(512,600,1100,a,a+.3927);x.fill()}
+ // floating bubbles
+ if(bub)for(const [bx,by,br] of scale<1?[[205,350,32],[812,330,40],[775,235,19]]:[[112,215,44],[915,190,52],[838,82,25],[190,90,22]]){x.beginPath();x.arc(bx,by,br,0,7);x.fillStyle='rgba(255,255,255,.55)';x.fill();x.beginPath();x.arc(bx-br*.3,by-br*.32,br*.3,0,7);x.fillStyle='#fff';x.fill()}
+ const w=1024*scale;x.drawImage(im,512-w/2+dx,(1024-w)/2+dy,w,w);return k}
+window.art=(...a)=>art(...a).toDataURL('image/png');const show=document.createElement('div');for(const [n,o] of [[512,{round:225}],[512,{scale:.8,dy:102}],[180,{}],[48,{round:200,scale:1.22,dy:30,bub:0}],[32,{round:200,scale:1.22,dy:30,bub:0}]]){const k=art(n,o);k.style.margin='8px';show.append(k)}document.body.append(show);document.title='done';
+</script>
